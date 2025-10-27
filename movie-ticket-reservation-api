@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: Movie Ticket Reservation API
+  version: 1.0.0
+
+paths:
+  /showtimes/{showtimeId}/seats:
+    get:
+      summary: Get seat availability
+      parameters:
+        - name: showtimeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SeatMap" }
+        "404": { description: Not Found }
+
+  /reservations:
+    post:
+      summary: Create a reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateReservationRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reservation" }
+        "400": { description: Bad Request }
+
+  /reservations/{reservationId}:
+    delete:
+      summary: Cancel a reservation
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: No Content }
+        "404": { description: Not Found }
+
+components:
+  schemas:
+    Seat:
+      type: object
+      properties:
+        id: { type: string }
+        status:
+          type: string
+          enum: [AVAILABLE, HELD, SOLD]
+
+    SeatMap:
+      type: object
+      properties:
+        showtimeId: { type: string }
+        seats:
+          type: array
+          items: { $ref: "#/components/schemas/Seat" }
+
+    CreateReservationRequest:
+      type: object
+      required: [showtimeId, seats]
+      properties:
+        showtimeId: { type: string }
+        seats:
+          type: array
+          items: { type: string }
+
+    Reservation:
+      type: object
+      properties:
+        id: { type: string }
+        showtimeId: { type: string }
+        seats:
+          type: array
+          items: { type: string }
+        status:
+          type: string
+          enum: [HELD, CANCELLED, COMPLETED]
